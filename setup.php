@@ -23,12 +23,12 @@
  along with Archifun. If not, see <http://www.gnu.org/licenses/>.
  --------------------------------------------------------------------------
  */
-define('PLUGIN_ARCHIFUN_VERSION', '2.3.2');
+define('PLUGIN_ARCHIFUN_VERSION', '2.3.3');
 
 // Minimal GLPI version, inclusive
-define('PLUGIN_ARCHIFUN_MIN_GLPI', '10.0.0');
+define('PLUGIN_ARCHIFUN_MIN_GLPI', '12.0.0');
 // Maximum GLPI version, exclusive
-define('PLUGIN_ARCHIFUN_MAX_GLPI', '11.0.99');
+define('PLUGIN_ARCHIFUN_MAX_GLPI', '12.0.99');
 
 // Init the hooks of the plugins -Needed
 function plugin_init_archifun() {

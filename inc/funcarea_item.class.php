@@ -31,15 +31,15 @@ if (!defined('GLPI_ROOT')) {
 class PluginArchifunFuncarea_Item extends CommonDBRelation {
 
    // From CommonDBRelation
-   static public $itemtype_1 = "PluginArchifunFuncarea";
-   static public $items_id_1 = 'plugin_archifun_funcareas_id';
-   static public $take_entity_1 = false ;
+   static public ?string $itemtype_1 = "PluginArchifunFuncarea";
+   static public ?string $items_id_1 = 'plugin_archifun_funcareas_id';
+   static public bool $take_entity_1 = false ;
     
-   static public $itemtype_2 = 'itemtype';
-   static public $items_id_2 = 'items_id';
-   static public $take_entity_2 = true ;
+   static public ?string $itemtype_2 = 'itemtype';
+   static public ?string $items_id_2 = 'items_id';
+   static public bool $take_entity_2 = true ;
    
-   static $rightname = "plugin_archifun";
+   static string $rightname = "plugin_archifun";
 
    
    /*static function getTypeName($nb=0) {
@@ -261,7 +261,7 @@ class PluginArchifunFuncarea_Item extends CommonDBRelation {
 		 ];
 		 $field_id = Html::cleanId("dropdown_itemtype".$randitemtype);
 		 Ajax::updateItemOnSelectEvent($field_id,"dropdown_plugin_archifun_funcareas_itemroles_id".$randitemtype,
-                                            Plugin::getWebDir('archifun')."/ajax/dropdownItemRole.php",
+                                            $CFG_GLPI["root_doc"]."/plugins/archifun/ajax/dropdownItemRole.php",
                                             $params, true);
 		 echo "</td>";
 		 echo "<td>";

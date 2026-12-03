@@ -30,9 +30,9 @@ if (!defined('GLPI_ROOT')) {
 
 class PluginArchifunFuncarea extends CommonTreeDropdown {
 
-   public $dohistory=true;
-   static $rightname = "plugin_archifun";
-   protected $usenotepad         = true;
+   public bool $dohistory=true;
+   static string $rightname = "plugin_archifun";
+   protected bool $usenotepad         = true;
    
    static $types = ['Computer','Software', 'SoftwareLicense'//, 
 //                    'PluginArchibpTask'

@@ -25,7 +25,7 @@
  */
  
 class PluginArchifunMenu extends CommonGLPI {
-   static $rightname = 'plugin_archifun';
+   static string $rightname = 'plugin_archifun';
 
    static function getMenuName() {
       return _n('Functional Area', 'Functional Areas', 2, 'archifun');
@@ -36,7 +36,7 @@ class PluginArchifunMenu extends CommonGLPI {
 
       $menu                                           = [];
       $menu['title']                                  = self::getMenuName();
-      $menu['page']                                   = "/".Plugin::getWebDir('archifun', false)."/front/funcarea.php";
+      $menu['page']                                   = "/plugins/archifun/front/funcarea.php";
       $menu['links']['search']                        = PluginArchifunFuncarea::getSearchURL(false);
       if (PluginArchifunFuncarea::canCreate()) {
          $menu['links']['add']                        = PluginArchifunFuncarea::getFormURL(false);
