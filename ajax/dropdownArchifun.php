@@ -38,9 +38,12 @@ Session::checkCentralAccess();
 
    // Clean used array
    if (isset($_POST['used']) && is_array($_POST['used']) && (count($_POST['used']) > 0)) {
-      $query = "SELECT `id`
-                FROM `glpi_plugin_archifun_funcarea`
-                WHERE `id` IN (".implode(',',$_POST['used']).")";
+      $query = [
+            'SELECT' => ['glpi_plugin_archifun_funcarea' => ['id']
+						 ],
+            'FROM' => 'glpi_plugin_archifun_funcarea',
+            'WHERE' => ['id' => [implode(',',$_POST['used'])]]
+			];
 
       foreach ($DB->request($query) AS $data) {
          $used[$data['id']] = $data['id'];
