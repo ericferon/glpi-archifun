@@ -152,28 +152,33 @@ class PluginArchifunFuncarea_Item extends CommonDBRelation {
    function getFromDBbyFuncareasAndItem($plugin_archifun_funcareas_id,$items_id,$itemtype) {
       global $DB;
 
-      $query = "SELECT * FROM `".$this->getTable()."` " .
-         "WHERE `plugin_archifun_funcareas_id` = '" . $plugin_archifun_funcareas_id . "'
-         AND `itemtype` = '" . $items_id . "'
-         AND `items_id` = '" . $itemtype . "'";
-      if ($result = $DB->doQuery($query)) {
-         if ($DB->numrows($result) != 1) {
-            return false;
-         }
-         $this->fields = $DB->fetchAssoc($result);
-         if (is_array($this->fields) && count($this->fields)) {
-            return true;
-         } else {
-            return false;
-         }
+      $iterator = $DB->request([
+         'FROM'  => $this->getTable(),
+         'WHERE' => [
+            'plugin_archifun_funcareas_id' => $plugin_archifun_funcareas_id,
+            'items_id'                     => $items_id,
+            'itemtype'                     => $itemtype,
+         ],
+         'LIMIT' => 1,
+      ]);
+      if (count($iterator) !== 1) {
+         return false;
       }
-      return false;
+      $this->fields = $iterator->current();
+      return is_array($this->fields) && count($this->fields);
    }
 
    function addItem($values) {
-
-      $this->add(array_slice($values, 0, -2));
-
+      // Persist all link fields explicitly. array_slice(..., 0, -2) used to drop
+      // trailing submit/CSRF keys, but on GLPI 12 those trailing keys differ and
+      // the comment (and role) were discarded.
+      $this->add([
+         'plugin_archifun_funcareas_id'           => $values['plugin_archifun_funcareas_id'] ?? 0,
+         'items_id'                               => $values['items_id'] ?? 0,
+         'itemtype'                               => $values['itemtype'] ?? '',
+         'plugin_archifun_funcareas_itemroles_id' => $values['plugin_archifun_funcareas_itemroles_id'] ?? 0,
+         'comment'                                => $values['comment'] ?? '',
+      ]);
    }
 
    function deleteItemByFuncareasAndItem($plugin_archifun_funcareas_id,$items_id,$itemtype) {
@@ -261,7 +266,7 @@ class PluginArchifunFuncarea_Item extends CommonDBRelation {
 		 ];
 		 $field_id = Html::cleanId("dropdown_itemtype".$randitemtype);
 		 Ajax::updateItemOnSelectEvent($field_id,"dropdown_plugin_archifun_funcareas_itemroles_id".$randitemtype,
-                                            $CFG_GLPI["root_doc"]."/plugins/archifun/ajax/dropdownItemRole.php",
+                                            plugin_archifun_getWebDir().'/ajax/dropdownItemRole.php',
                                             $params, true);
 		 echo "</td>";
 		 echo "<td>";

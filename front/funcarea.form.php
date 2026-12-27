@@ -24,7 +24,9 @@
  --------------------------------------------------------------------------
  */
 
-include ('../../../inc/includes.php');
+if (!defined('GLPI_ROOT')) {
+   include dirname(__DIR__, 3) . '/inc/includes.php';
+}
 
 if (!isset($_GET["id"])) $_GET["id"] = "";
 if (!isset($_GET["withtemplate"])) $_GET["withtemplate"] = "";

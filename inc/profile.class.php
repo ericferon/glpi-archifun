@@ -84,8 +84,10 @@ class PluginArchifunProfile extends Profile {
             $myright['rights']      = $value;
             $profileRight->add($myright);
 
-            //Add right to the current session
-            $_SESSION['glpiactiveprofile'][$right] = $value;
+            //Add right to the current session (skip when CLI has no profile)
+            if (isset($_SESSION['glpiactiveprofile']) && is_array($_SESSION['glpiactiveprofile'])) {
+               $_SESSION['glpiactiveprofile'][$right] = $value;
+            }
          }
       }
    }
@@ -186,22 +188,26 @@ class PluginArchifunProfile extends Profile {
    static function migrateOneProfile($profiles_id) {
       global $DB;
       //Cannot launch migration if there's nothing to migrate...
-      if (!$DB->TableExists('glpi_plugin_archifun_profiles')) {
-      return true;
+      if (!$DB->tableExists('glpi_plugin_archifun_profiles')) {
+         return true;
       }
 
-      foreach ($DB->request('glpi_plugin_archifun_profiles',
-                            "`profiles_id`='$profiles_id'") as $profile_data) {
+      foreach ($DB->request([
+         'FROM'  => 'glpi_plugin_archifun_profiles',
+         'WHERE' => ['profiles_id' => $profiles_id],
+      ]) as $profile_data) {
 
          $matching = array('archifun'    => 'plugin_archifun',
                            'open_ticket' => 'plugin_archifun_open_ticket');
          $current_rights = ProfileRight::getProfileRights($profiles_id, array_values($matching));
          foreach ($matching as $old => $new) {
-            if (!isset($current_rights[$old])) {
-               $query = "UPDATE `glpi_profilerights`
-                         SET `rights`='".self::translateARight($profile_data[$old])."'
-                         WHERE `name`='$new' AND `profiles_id`='$profiles_id'";
-               $DB->doQuery($query);
+            if (!isset($current_rights[$new])) {
+               $DB->update('glpi_profilerights', [
+                  'rights' => self::translateARight($profile_data[$old] ?? ''),
+               ], [
+                  'name'        => $new,
+                  'profiles_id' => $profiles_id,
+               ]);
             }
          }
       }
@@ -229,16 +235,21 @@ class PluginArchifunProfile extends Profile {
                ) as $prof) {
          self::migrateOneProfile($prof['id']);
       }
-      foreach ($DB->request(['FROM' =>  'glpi_profilerights',
-                              'WHERE' =>  ['profiles_id' => $_SESSION['glpiactiveprofile']['id'], 
-                                          'name' => ['LIKE', '%plugin_archifun%']]]
-                              ) as $prof) {
-         $_SESSION['glpiactiveprofile'][$prof['name']] = $prof['rights'];
+      if (isset($_SESSION['glpiactiveprofile']['id'])) {
+         foreach ($DB->request(['FROM' =>  'glpi_profilerights',
+                                 'WHERE' =>  ['profiles_id' => $_SESSION['glpiactiveprofile']['id'],
+                                             'name' => ['LIKE', '%plugin_archifun%']]]
+                                 ) as $prof) {
+            $_SESSION['glpiactiveprofile'][$prof['name']] = $prof['rights'];
+         }
       }
    }
 
 
    static function removeRightsFromSession() {
+      if (!isset($_SESSION['glpiactiveprofile']) || !is_array($_SESSION['glpiactiveprofile'])) {
+         return;
+      }
       foreach (self::getAllRights(true) as $right) {
          if (isset($_SESSION['glpiactiveprofile'][$right['field']])) {
             unset($_SESSION['glpiactiveprofile'][$right['field']]);

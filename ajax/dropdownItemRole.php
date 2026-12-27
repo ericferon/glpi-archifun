@@ -24,30 +24,30 @@
  --------------------------------------------------------------------------
  */
 
-if (strpos($_SERVER['PHP_SELF'],"dropdownItemRole.php")) {
-   $AJAX_INCLUDE=1;
-   include ('../../../inc/includes.php');
-   global $DB,$CFG_GLPI,$LANG;
-   header("Content-Type: text/html; charset=UTF-8");
-   Html::header_nocache();
+// Legacy bootstrap when not loaded via the GLPI front controller.
+if (!defined('GLPI_ROOT')) {
+   include dirname(__DIR__, 3) . '/inc/includes.php';
 }
+
+global $DB, $CFG_GLPI;
+
+header("Content-Type: text/html; charset=UTF-8");
+Html::header_nocache();
 
 Session::checkCentralAccess();
 
 // Make a select box
 if (isset($_POST["itemtype"])) {
-	$out = "";
-	$query = [
-            'SELECT' => ['glpi_plugin_archifun_funcareas_itemroles' => ['id', 'name']
-						 ],
-            'FROM' => 'glpi_plugin_archifun_funcareas_itemroles',
-            'WHERE' => ['itemtype' => $_POST["itemtype"]
-						]
-			];
-	foreach ($DB->request($query) AS $data) {
-		$out .= "<option value='".$data['id']."'>".$data['name']."</option>";
-	}
-	echo $out;
+   $out = "";
+   $iterator = $DB->request([
+      'SELECT' => ['id', 'name'],
+      'FROM'   => 'glpi_plugin_archifun_funcareas_itemroles',
+      'WHERE'  => [
+         'itemtype' => $_POST['itemtype'],
+      ],
+   ]);
+   foreach ($iterator as $data) {
+      $out .= "<option value='".(int)$data['id']."'>".htmlescape($data['name'])."</option>";
+   }
+   echo $out;
 }
-
-?>

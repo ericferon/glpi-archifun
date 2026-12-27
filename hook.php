@@ -24,25 +24,77 @@
  --------------------------------------------------------------------------
  */
 
+/**
+ * Seed default display preferences (named columns; GLPI 12 adds `interface`).
+ */
+function plugin_archifun_install_displaypreferences() {
+   global $DB;
+
+   $prefs = [
+      ['itemtype' => 'PluginArchifunFuncarea', 'num' => 2, 'rank' => 2, 'users_id' => 0],
+      ['itemtype' => 'PluginArchifunFuncarea', 'num' => 6, 'rank' => 3, 'users_id' => 0],
+      ['itemtype' => 'PluginArchifunFuncarea', 'num' => 7, 'rank' => 4, 'users_id' => 0],
+   ];
+
+   $has_interface = $DB->fieldExists('glpi_displaypreferences', 'interface');
+
+   foreach ($prefs as $pref) {
+      if ($has_interface) {
+         $pref['interface'] = 'central';
+      }
+      $criteria = [
+         'itemtype' => $pref['itemtype'],
+         'num'      => $pref['num'],
+         'users_id' => $pref['users_id'],
+      ];
+      if ($has_interface) {
+         $criteria['interface'] = 'central';
+      }
+      $DB->updateOrInsert('glpi_displaypreferences', $pref, $criteria);
+   }
+}
+
 function plugin_archifun_install() {
    global $DB;
 
    include_once (Plugin::getPhpDir("archifun")."/inc/profile.class.php");
 
-   $update=false;
-   if (!$DB->TableExists("glpi_plugin_archifun_funcareas")) {
-		$DB->runFile(Plugin::getPhpDir("archifun")."/sql/empty-1.0.4.sql");
-	}
-   if (!$DB->TableExists("glpi_plugin_archifun_funcareas_itemroles")) {
-		$DB->runFile(Plugin::getPhpDir("archifun")."/sql/update-1.0.4.sql");
-	}
+   // Detect first install before creating tables (upgrade must not reset rights).
+   $is_new_install = !$DB->tableExists("glpi_plugin_archifun_funcareas");
 
-   
+   if ($is_new_install) {
+      $DB->runFile(Plugin::getPhpDir("archifun")."/sql/empty-1.0.4.sql");
+   }
+   if (!$DB->tableExists("glpi_plugin_archifun_funcareas_itemroles")) {
+      $DB->runFile(Plugin::getPhpDir("archifun")."/sql/update-1.0.4.sql");
+   }
+
+   // Named columns + optional `interface` (GLPI 12); safe if prefs already exist.
+   plugin_archifun_install_displaypreferences();
+
+   // Only grant full rights on a genuine first install, and only to the active
+   // profile when it has no archifun profilerights rows yet. Check before
+   // initProfile(), which may seed missing right names with default 0.
+   $profiles_id = $_SESSION['glpiactiveprofile']['id'] ?? null;
+   $grant_first_access = false;
+   if ($is_new_install && $profiles_id) {
+      $dbu = new DbUtils();
+      $grant_first_access = ($dbu->countElementsInTable('glpi_profilerights', [
+         'profiles_id' => $profiles_id,
+         'name'        => ['LIKE', 'plugin_archifun%'],
+      ]) === 0);
+   }
+
+   // Ensures missing right names exist (default 0). Does not overwrite values.
    PluginArchifunProfile::initProfile();
-   PluginArchifunProfile::createFirstAccess($_SESSION['glpiactiveprofile']['id']);
+
+   if ($grant_first_access) {
+      PluginArchifunProfile::createFirstAccess($profiles_id);
+   }
+
    $migration = new Migration("2.0.0");
    $migration->dropTable('glpi_plugin_archifun_profiles');
-   
+
    return true;
 }
 
@@ -57,10 +109,11 @@ function plugin_archifun_uninstall() {
 					"glpi_plugin_archifun_funcareas_itemroles",
 					"glpi_plugin_archifun_profiles"];
 
-   foreach($tables as $table)
+   foreach ($tables as $table) {
       $DB->doQuery("DROP TABLE IF EXISTS `$table`;");
+   }
 
-	$tables_glpi = ["glpi_displaypreferences",
+   $tables_glpi = ["glpi_displaypreferences",
                "glpi_documents_items",
                "glpi_savedsearches",
                "glpi_logs",
@@ -68,8 +121,9 @@ function plugin_archifun_uninstall() {
                "glpi_notepads",
                "glpi_dropdowntranslations"];
 
-   foreach($tables_glpi as $table_glpi)
-      $DB->doQuery("DELETE FROM `$table_glpi` WHERE `itemtype` LIKE 'PluginArchifun%' ;");
+   foreach ($tables_glpi as $table_glpi) {
+      $DB->delete($table_glpi, ['itemtype' => ['LIKE', 'PluginArchifun%']]);
+   }
 
    if (class_exists('PluginDatainjectionModel')) {
       PluginDatainjectionModel::clean(['itemtype'=>'PluginArchifunFuncarea']);

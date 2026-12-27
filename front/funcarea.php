@@ -24,7 +24,9 @@
  --------------------------------------------------------------------------
  */
 
-include ('../../../inc/includes.php');
+if (!defined('GLPI_ROOT')) {
+   include dirname(__DIR__, 3) . '/inc/includes.php';
+}
 
 $plugin = new Plugin();
 if ($plugin->isActivated("environment")) {
@@ -38,9 +40,7 @@ $funcarea = new PluginArchifunFuncarea();
 if ($funcarea->canView() || Session::haveRight("config", UPDATE)) {
    Search::show('PluginArchifunFuncarea');
 } else {
-   Html::displayRightError();
+   plugin_archifun_displayRightError();
 }
 
 Html::footer();
-
-?>
