@@ -169,9 +169,16 @@ class PluginArchifunFuncarea_Item extends CommonDBRelation {
    }
 
    function addItem($values) {
-
-      $this->add(array_slice($values, 0, -2));
-
+      // Persist all link fields explicitly. array_slice(..., 0, -2) used to drop
+      // trailing submit/CSRF keys, but on GLPI 12 those trailing keys differ and
+      // the comment (and role) were discarded.
+      $this->add([
+         'plugin_archifun_funcareas_id'           => $values['plugin_archifun_funcareas_id'] ?? 0,
+         'items_id'                               => $values['items_id'] ?? 0,
+         'itemtype'                               => $values['itemtype'] ?? '',
+         'plugin_archifun_funcareas_itemroles_id' => $values['plugin_archifun_funcareas_itemroles_id'] ?? 0,
+         'comment'                                => $values['comment'] ?? '',
+      ]);
    }
 
    function deleteItemByFuncareasAndItem($plugin_archifun_funcareas_id,$items_id,$itemtype) {

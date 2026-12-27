@@ -192,14 +192,16 @@ class PluginArchifunProfile extends Profile {
          return true;
       }
 
-      foreach ($DB->request('glpi_plugin_archifun_profiles',
-                            "`profiles_id`='$profiles_id'") as $profile_data) {
+      foreach ($DB->request([
+         'FROM'  => 'glpi_plugin_archifun_profiles',
+         'WHERE' => ['profiles_id' => $profiles_id],
+      ]) as $profile_data) {
 
          $matching = array('archifun'    => 'plugin_archifun',
                            'open_ticket' => 'plugin_archifun_open_ticket');
          $current_rights = ProfileRight::getProfileRights($profiles_id, array_values($matching));
          foreach ($matching as $old => $new) {
-            if (!isset($current_rights[$old])) {
+            if (!isset($current_rights[$new])) {
                $DB->update('glpi_profilerights', [
                   'rights' => self::translateARight($profile_data[$old] ?? ''),
                ], [

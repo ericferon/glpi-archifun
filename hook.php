@@ -59,7 +59,10 @@ function plugin_archifun_install() {
 
    include_once (Plugin::getPhpDir("archifun")."/inc/profile.class.php");
 
-   if (!$DB->tableExists("glpi_plugin_archifun_funcareas")) {
+   // Detect first install before creating tables (upgrade must not reset rights).
+   $is_new_install = !$DB->tableExists("glpi_plugin_archifun_funcareas");
+
+   if ($is_new_install) {
       $DB->runFile(Plugin::getPhpDir("archifun")."/sql/empty-1.0.4.sql");
    }
    if (!$DB->tableExists("glpi_plugin_archifun_funcareas_itemroles")) {
@@ -69,15 +72,26 @@ function plugin_archifun_install() {
    // Named columns + optional `interface` (GLPI 12); safe if prefs already exist.
    plugin_archifun_install_displaypreferences();
 
-   PluginArchifunProfile::initProfile();
-   // CLI install/upgrade has no interactive session profile.
-   if (isset($_SESSION['glpiactiveprofile']['id'])) {
-      PluginArchifunProfile::createFirstAccess($_SESSION['glpiactiveprofile']['id']);
-   } else {
-      foreach ($DB->request(['SELECT' => 'id', 'FROM' => 'glpi_profiles']) as $prof) {
-         PluginArchifunProfile::createFirstAccess($prof['id']);
-      }
+   // Only grant full rights on a genuine first install, and only to the active
+   // profile when it has no archifun profilerights rows yet. Check before
+   // initProfile(), which may seed missing right names with default 0.
+   $profiles_id = $_SESSION['glpiactiveprofile']['id'] ?? null;
+   $grant_first_access = false;
+   if ($is_new_install && $profiles_id) {
+      $dbu = new DbUtils();
+      $grant_first_access = ($dbu->countElementsInTable('glpi_profilerights', [
+         'profiles_id' => $profiles_id,
+         'name'        => ['LIKE', 'plugin_archifun%'],
+      ]) === 0);
    }
+
+   // Ensures missing right names exist (default 0). Does not overwrite values.
+   PluginArchifunProfile::initProfile();
+
+   if ($grant_first_access) {
+      PluginArchifunProfile::createFirstAccess($profiles_id);
+   }
+
    $migration = new Migration("2.0.0");
    $migration->dropTable('glpi_plugin_archifun_profiles');
 

@@ -24,10 +24,24 @@
  --------------------------------------------------------------------------
  */
 
+// Do not include deprecated front/dropdown.common.php: under GLPI 12's
+// LegacyFileLoadController it closes the output buffer and triggers
+// "output buffer has been unexpectedly closed" / "Unexpected output detected".
 if (!defined('GLPI_ROOT')) {
    include dirname(__DIR__, 3) . '/inc/includes.php';
 }
 
 $dropdown = new PluginArchifunFuncarea_Itemrole();
-include (GLPI_ROOT . "/front/dropdown.common.php");
+if (!$dropdown->canView()) {
+   plugin_archifun_displayRightError();
+}
 
+Html::header(
+   PluginArchifunFuncarea_Itemrole::getTypeName(Session::getPluralNumber()),
+   '',
+   'config',
+   'commondropdown',
+   'PluginArchifunFuncarea_Itemrole'
+);
+Search::show('PluginArchifunFuncarea_Itemrole');
+Html::footer();
