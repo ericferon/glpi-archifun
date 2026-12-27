@@ -24,38 +24,40 @@
  --------------------------------------------------------------------------
  */
 
-if (strpos($_SERVER['PHP_SELF'],"dropdownArchifun.php")) {
-   $AJAX_INCLUDE=1;
-   include ('../../../inc/includes.php');
-   header("Content-Type: text/html; charset=UTF-8");
-   Html::header_nocache();
+// Legacy bootstrap when not loaded via the GLPI front controller.
+if (!defined('GLPI_ROOT')) {
+   include dirname(__DIR__, 3) . '/inc/includes.php';
 }
+
+global $DB, $CFG_GLPI;
+
+header("Content-Type: text/html; charset=UTF-8");
+Html::header_nocache();
 
 Session::checkCentralAccess();
 
 // Make a select box
-   $used = [];
+$used = [];
 
-   // Clean used array
-   if (isset($_POST['used']) && is_array($_POST['used']) && (count($_POST['used']) > 0)) {
-      $query = [
-            'SELECT' => ['glpi_plugin_archifun_funcarea' => ['id']
-						 ],
-            'FROM' => 'glpi_plugin_archifun_funcarea',
-            'WHERE' => ['id' => [implode(',',$_POST['used'])]]
-			];
+// Clean used array
+if (isset($_POST['used']) && is_array($_POST['used']) && (count($_POST['used']) > 0)) {
+   $iterator = $DB->request([
+      'SELECT' => 'id',
+      'FROM'   => 'glpi_plugin_archifun_funcareas',
+      'WHERE'  => [
+         'id' => $_POST['used'],
+      ],
+   ]);
 
-      foreach ($DB->request($query) AS $data) {
-         $used[$data['id']] = $data['id'];
-      }
+   foreach ($iterator as $data) {
+      $used[$data['id']] = $data['id'];
    }
+}
 
-   Dropdown::show('PluginArchifunFuncarea',
-                  ['name'      => $_POST['myname'],
-					'used'      => $used,
-					'width'     => '50%',
-					'entity'    => $_POST['entity'],
-					'rand'      => $_POST['rand']
-                  ]);
-
-?>
+Dropdown::show('PluginArchifunFuncarea',
+               ['name'   => $_POST['myname'],
+                'used'   => $used,
+                'width'  => '50%',
+                'entity' => $_POST['entity'],
+                'rand'   => $_POST['rand'],
+               ]);

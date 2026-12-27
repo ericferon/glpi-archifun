@@ -24,15 +24,15 @@
  --------------------------------------------------------------------------
  */
 
-include ('../../../inc/includes.php');
-
-checkRight("profile","r");
-
-$prof=new PluginArchifunProfile();
-//Save profile
-if (isset ($_POST['update'])) {
-	$prof->update($_POST);
-	glpi_header($_SERVER['HTTP_REFERER']);
+if (!defined('GLPI_ROOT')) {
+   include dirname(__DIR__, 3) . '/inc/includes.php';
 }
 
-?>
+Session::checkRight('profile', READ);
+
+$prof = new PluginArchifunProfile();
+//Save profile
+if (isset($_POST['update'])) {
+   $prof->update($_POST);
+   Html::back();
+}

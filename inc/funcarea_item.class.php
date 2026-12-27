@@ -152,22 +152,20 @@ class PluginArchifunFuncarea_Item extends CommonDBRelation {
    function getFromDBbyFuncareasAndItem($plugin_archifun_funcareas_id,$items_id,$itemtype) {
       global $DB;
 
-      $query = "SELECT * FROM `".$this->getTable()."` " .
-         "WHERE `plugin_archifun_funcareas_id` = '" . $plugin_archifun_funcareas_id . "'
-         AND `itemtype` = '" . $items_id . "'
-         AND `items_id` = '" . $itemtype . "'";
-      if ($result = $DB->doQuery($query)) {
-         if ($DB->numrows($result) != 1) {
-            return false;
-         }
-         $this->fields = $DB->fetchAssoc($result);
-         if (is_array($this->fields) && count($this->fields)) {
-            return true;
-         } else {
-            return false;
-         }
+      $iterator = $DB->request([
+         'FROM'  => $this->getTable(),
+         'WHERE' => [
+            'plugin_archifun_funcareas_id' => $plugin_archifun_funcareas_id,
+            'items_id'                     => $items_id,
+            'itemtype'                     => $itemtype,
+         ],
+         'LIMIT' => 1,
+      ]);
+      if (count($iterator) !== 1) {
+         return false;
       }
-      return false;
+      $this->fields = $iterator->current();
+      return is_array($this->fields) && count($this->fields);
    }
 
    function addItem($values) {
@@ -261,7 +259,7 @@ class PluginArchifunFuncarea_Item extends CommonDBRelation {
 		 ];
 		 $field_id = Html::cleanId("dropdown_itemtype".$randitemtype);
 		 Ajax::updateItemOnSelectEvent($field_id,"dropdown_plugin_archifun_funcareas_itemroles_id".$randitemtype,
-                                            $CFG_GLPI["root_doc"]."/plugins/archifun/ajax/dropdownItemRole.php",
+                                            plugin_archifun_getWebDir().'/ajax/dropdownItemRole.php',
                                             $params, true);
 		 echo "</td>";
 		 echo "<td>";

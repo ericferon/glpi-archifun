@@ -32,11 +32,10 @@ class PluginArchifunMenu extends CommonGLPI {
    }
 
    static function getMenuContent() {
-      global $CFG_GLPI;
-
       $menu                                           = [];
       $menu['title']                                  = self::getMenuName();
-      $menu['page']                                   = "/plugins/archifun/front/funcarea.php";
+      // Use search URL helper so marketplace/ and plugins/ installs resolve correctly.
+      $menu['page']                                   = PluginArchifunFuncarea::getSearchURL(false);
       $menu['links']['search']                        = PluginArchifunFuncarea::getSearchURL(false);
       if (PluginArchifunFuncarea::canCreate()) {
          $menu['links']['add']                        = PluginArchifunFuncarea::getFormURL(false);

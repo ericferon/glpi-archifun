@@ -24,9 +24,10 @@
  --------------------------------------------------------------------------
  */
 
-include ('../../../inc/includes.php');
+if (!defined('GLPI_ROOT')) {
+   include dirname(__DIR__, 3) . '/inc/includes.php';
+}
 
 $dropdown = new PluginArchifunFuncarea_Itemrole();
 include (GLPI_ROOT . "/front/dropdown.common.php");
 
-?>

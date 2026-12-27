@@ -23,12 +23,41 @@
  along with Archifun. If not, see <http://www.gnu.org/licenses/>.
  --------------------------------------------------------------------------
  */
-define('PLUGIN_ARCHIFUN_VERSION', '2.3.3');
+define('PLUGIN_ARCHIFUN_VERSION', '2.3.4');
 
 // Minimal GLPI version, inclusive
 define('PLUGIN_ARCHIFUN_MIN_GLPI', '12.0.0');
 // Maximum GLPI version, exclusive
 define('PLUGIN_ARCHIFUN_MAX_GLPI', '12.0.99');
+
+/**
+ * Web base path for this plugin.
+ * Plugin::getWebDir() was removed in GLPI 12; `/plugins/<name>` is the
+ * supported URL prefix for both `plugins/` and `marketplace/` installs.
+ *
+ * @param bool $full Include $CFG_GLPI['root_doc'] when true
+ */
+function plugin_archifun_getWebDir(bool $full = true): string {
+   if (method_exists(Plugin::class, 'getWebDir')) {
+      return (string) Plugin::getWebDir('archifun', $full);
+   }
+   $path = '/plugins/archifun';
+   if ($full) {
+      global $CFG_GLPI;
+      return ($CFG_GLPI['root_doc'] ?? '') . $path;
+   }
+   return $path;
+}
+
+/**
+ * Show an access-denied page (GLPI 12 removed Html::displayRightError()).
+ */
+function plugin_archifun_displayRightError(): void {
+   if (class_exists(\Glpi\Exception\Http\AccessDeniedHttpException::class)) {
+      throw new \Glpi\Exception\Http\AccessDeniedHttpException();
+   }
+   Html::displayRightError();
+}
 
 // Init the hooks of the plugins -Needed
 function plugin_init_archifun() {

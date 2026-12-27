@@ -73,7 +73,6 @@ CREATE TABLE `glpi_plugin_archifun_profiles` (
 	KEY `profiles_id` (`profiles_id`)
 ) DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-INSERT INTO `glpi_displaypreferences` VALUES (NULL,'PluginArchifunFuncarea','2','2','0');
-INSERT INTO `glpi_displaypreferences` VALUES (NULL,'PluginArchifunFuncarea','6','3','0');
-INSERT INTO `glpi_displaypreferences` VALUES (NULL,'PluginArchifunFuncarea','7','4','0');
-	
+-- Display preferences are inserted from plugin_archifun_install() via the
+-- DB API (named columns + optional `interface` for GLPI 12).
+
